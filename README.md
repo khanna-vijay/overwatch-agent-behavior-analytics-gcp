@@ -1,6 +1,6 @@
 # Overwatch: Real-Time Behavior Analytics for AI Agents on Google Cloud
 
-![License](https://img.shields.io/badge/license-Apache%202.0-blue) ![Status](https://img.shields.io/badge/status-design%20v1.1-6f42c1) ![Cloud](https://img.shields.io/badge/Google%20Cloud-reference%20architecture-4285F4) ![Data](https://img.shields.io/badge/data-100%25%20synthetic-2ea44f)
+![License](https://img.shields.io/badge/license-Apache%202.0-blue) ![Status](https://img.shields.io/badge/status-design%20v1.1%20%2B%20reference%20code-6f42c1) ![Cloud](https://img.shields.io/badge/Google%20Cloud-reference%20architecture-4285F4) ![Data](https://img.shields.io/badge/data-100%25%20synthetic-2ea44f)
 
 > The new insider is not a person. Agent attacks look like *normal calls in an abnormal order*, so Overwatch watches behavior and contains it only with human approval.
 
@@ -49,6 +49,18 @@ Enterprises now run fleets of AI agents that hold OAuth tokens, call tools, dele
 4. **Ground truth never leaks into detection**: scenario labels exist only for evaluation.
 5. **OpenTelemetry GenAI conventions** for agent telemetry (Development status, pinned and versioned).
 
+## Quick start (offline, no Google Cloud project needed)
+
+```bash
+uv sync                                          # Python 3.12+, installs pinned deps from uv.lock
+make test                                        # 134 offline unit tests (fakes, no cloud)
+make -C pocs/overwatch gen-baseline-quick        # 3 days of synthetic fleet telemetry -> data/generated/
+make -C pocs/overwatch gen-scenarios-quick       # attack scenarios S1–S7 + hard negatives
+make -C pocs/overwatch help                      # every target, including the cloud ones
+```
+
+**Deploying to Google Cloud** (`make up seed demo`) creates billable resources (Spanner Enterprise, Bigtable, App Engine, Cloud Run). Copy `.env.example` to `.env`, set `PROJECT_ID`, and read [`docs/code.md`](docs/code.md) first. Names and interfaces are fixed in [`pocs/overwatch/CONTRACTS.md`](pocs/overwatch/CONTRACTS.md).
+
 ## Documents
 
 | Document | Format |
@@ -84,14 +96,21 @@ overwatch-agent-behavior-analytics-gcp/
 │   ├── Overwatch_Solution_Design.pdf
 │   ├── blog-draft.md
 │   ├── verification-log.md
+│   ├── code.md                     # code guide: modules ↔ design sections
 │   └── diagrams/                   # F1–F8 + S1 as .drawio / .svg / .png
+├── config/
+├── datagen/
+├── infra/
+├── pocs/
+├── shared/
+├── Makefile  pyproject.toml  .env.example
 ├── CHANGELOG.md  CITATION.cff  CONTRIBUTING.md  SECURITY.md  CODE_OF_CONDUCT.md
 └── LICENSE
 ```
 
 ## Status
 
-**Design complete (v1.1), independently reviewed. Implementation is not included in this repository.** The design contains everything needed to build it: schemas, signature queries, the component catalogue, IAM, a cost model, evaluation protocol and a week-by-week plan. Reference code may be added later. Watch the repository to get updates.
+**Design complete (v1.1), independently reviewed, plus a full reference implementation.** The code includes the synthetic agent fleet and data generator, collector, stream scorer, detectors D1–D7, the human-approved containment service with signed single-use tokens, the responder and SOC agents, the App Engine console, Terraform for every resource and the evaluation harness. **134 unit tests pass offline.** The Terraform validates and plans cleanly, but the stack has **not yet been deployed end to end**, so expect to fix integration details on first deployment.
 
 ## Sibling designs
 
