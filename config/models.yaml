@@ -1,0 +1,13 @@
+# Single source of truth for model IDs. Resolution order: env override -> preferred -> fallbacks.
+# Verified 2026-12-05 in the POC project: gemini-3.8-flash (GA) and gemini-3.1-pro-preview (Preview) respond;
+# gemini-3.8-flash-cyber returns 404 (allowlist-only), so the fallback is used automatically.
+location: global
+roles:
+  fast:        {preferred: gemini-3.8-flash, fallbacks: [gemini-3.5-flash-lite]}
+  cyber:       {preferred: gemini-3.8-flash-cyber, fallbacks: [gemini-3.8-flash]}
+  reasoning:   {preferred: gemini-3.1-pro-preview, fallbacks: [gemini-3.8-flash]}
+  bulk:        {preferred: gemini-3.5-flash-lite, fallbacks: [gemini-3.8-flash]}
+  embedding:   {preferred: gemini-embedding-001, fallbacks: [text-embedding-005]}
+translation:
+  location: us-central1          # glossaries and Translation LLM live here
+  llm_model: general/translation-llm
